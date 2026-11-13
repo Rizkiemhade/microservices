@@ -1,0 +1,194 @@
+// src/pages/ProductDetailPage.jsx
+// Halaman detail produk dengan layout responsif Bootstrap 5.
+
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { getProductDetail } from '../api/aggregate'
+import { addToCart } from '../api/cartApi'
+import AsyncView from '../components/AsyncView'
+import ReviewForm from '../components/ReviewForm'
+import StarRating from '../components/StarRating'
+import { useAsync } from '../hooks/useAsync'
+import { describeError, formatRupiah } from '../utils/format'
+
+export default function ProductDetailPage({ userId }) {
+  const { id } = useParams()
+  const { loading, data, error, reload } = useAsync(() => getProductDetail(id), [id])
+
+  const [quantity, setQuantity] = useState('1')
+  const [cartMessage, setCartMessage] = useState(null)
+  const [addingToCart, setAddingToCart] = useState(false)
+
+  async function handleAddToCart() {
+    const amount = Math.max(1, Number(quantity) || 1)
+    setAddingToCart(true)
+    setCartMessage(null)
+    try {
+      await addToCart(userId, Number(id), amount)
+      setCartMessage({ type: 'success', text: 'Produk berhasil ditambahkan ke keranjang belanja!' })
+    } catch (err) {
+      setCartMessage({ type: 'danger', text: describeError(err) })
+    } finally {
+      setAddingToCart(false)
+    }
+  }
+
+  return (
+    <section>
+      <div className="mb-4">
+        <Link to="/" className="btn btn-outline-secondary btn-sm rounded-pill d-inline-flex align-items-center gap-1">
+          <i className="bi bi-arrow-left"></i>
+          <span>Kembali ke daftar produk</span>
+        </Link>
+      </div>
+
+      <AsyncView loading={loading} error={error} onRetry={reload}>
+        {data && (
+          <>
+            <div className="card shadow-sm border-0 rounded-4 overflow-hidden mb-5">
+              <div className="card-body p-4 p-lg-5">
+                <div className="row g-4 g-lg-5 align-items-center">
+                  <div className="col-lg-5">
+                    <div className="product-detail-img-placeholder shadow-sm">
+                      <i className="bi bi-box-seam"></i>
+                    </div>
+                  </div>
+
+                  <div className="col-lg-7">
+                    <div className="d-flex align-items-center gap-2 mb-2">
+                      <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 small">
+                        Produk #{data.product.id}
+                      </span>
+                      {data.reviews && (
+                        <StarRating
+                          average={data.reviews.summary.average_rating}
+                          total={data.reviews.summary.total_reviews}
+                        />
+                      )}
+                    </div>
+
+                    <h1 className="h2 fw-bold text-dark mb-3">{data.product.name}</h1>
+
+                    <div className="mb-3">
+                      <span className="h3 fw-bold text-primary">{formatRupiah(data.product.price)}</span>
+                    </div>
+
+                    <p className="text-secondary leading-relaxed mb-4">
+                      {data.product.description}
+                    </p>
+
+                    <div className="d-flex align-items-center gap-2 text-muted small mb-4 pb-3 border-bottom">
+                      <i className="bi bi-shield-check text-success fs-5"></i>
+                      <span>
+                        Stok gudang: <strong className="text-dark">{data.product.stock}</strong> unit tersedia
+                      </span>
+                    </div>
+
+                    <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
+                      <div className="input-group" style={{ width: '130px' }}>
+                        <span className="input-group-text bg-light text-muted small">Qty</span>
+                        <input
+                          type="number"
+                          className="form-control text-center"
+                          min="1"
+                          value={quantity}
+                          aria-label="Jumlah"
+                          onChange={(e) => setQuantity(e.target.value)}
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-lg rounded-pill px-4 d-inline-flex align-items-center gap-2"
+                        onClick={handleAddToCart}
+                        disabled={addingToCart}
+                      >
+                        {addingToCart ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm" role="status"></span>
+                            <span>Menyimpan...</span>
+                          </>
+                        ) : (
+                          <>
+                            <i className="bi bi-cart-plus-fill"></i>
+                            <span>Masukkan ke Keranjang</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    {cartMessage && (
+                      <div className={`alert alert-${cartMessage.type} border-0 rounded-3 small py-2 px-3 mt-3 d-flex align-items-center gap-2`}>
+                        <i className={`bi ${cartMessage.type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'}`}></i>
+                        <span>{cartMessage.text}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bagian Ulasan */}
+            <div className="mt-5">
+              <div className="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom">
+                <h3 className="h4 fw-bold mb-0 d-flex align-items-center gap-2">
+                  <i className="bi bi-chat-quote-fill text-primary"></i>
+                  <span>Ulasan Pembeli</span>
+                </h3>
+              </div>
+
+              {data.reviews ? (
+                <div className="card shadow-sm border-0 rounded-3 mb-4">
+                  <div className="card-body p-0">
+                    {data.reviews.reviews.length > 0 ? (
+                      <ul className="list-group list-group-flush rounded-3">
+                        {data.reviews.reviews.map((review) => (
+                          <li key={review.id} className="list-group-item p-4">
+                            <div className="d-flex justify-content-between align-items-center mb-2">
+                              <div className="d-flex align-items-center gap-2">
+                                <i className="bi bi-person-circle text-secondary fs-5"></i>
+                                <span className="fw-semibold text-dark">User #{review.user_id}</span>
+                              </div>
+                              <small className="text-muted">
+                                {new Date(review.created_at).toLocaleDateString('id-ID', {
+                                  day: 'numeric',
+                                  month: 'long',
+                                  year: 'numeric',
+                                })}
+                              </small>
+                            </div>
+
+                            <div className="mb-2">
+                              <StarRating average={review.rating} total={1} compact />
+                            </div>
+
+                            <p className="text-secondary mb-0">
+                              {review.comment || <em className="text-muted">Tidak ada ulasan tertulis.</em>}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="text-center py-5 text-muted">
+                        <i className="bi bi-chat-dots fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                        <span>Belum ada review untuk produk ini. Jadilah yang pertama memberikan ulasan!</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="alert alert-warning border-0 rounded-3">
+                  <i className="bi bi-exclamation-circle me-1"></i>
+                  Layanan review sedang tidak dapat dihubungi saat ini.
+                </div>
+              )}
+
+              {/* Form Tulis Review */}
+              <ReviewForm productId={Number(id)} userId={userId} onCreated={reload} />
+            </div>
+          </>
+        )}
+      </AsyncView>
+    </section>
+  )
+}
