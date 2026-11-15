@@ -42,7 +42,7 @@ body {
 }
 
 .product-img-placeholder {
-  height: 180px;
+  height: 200px;
   background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
   display: flex;
   align-items: center;
@@ -51,8 +51,21 @@ body {
   font-size: 3.5rem;
 }
 
+.product-card-img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.product-detail-img {
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
 .product-detail-img-placeholder {
-  height: 320px;
+  height: 340px;
   background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
   display: flex;
   align-items: center;

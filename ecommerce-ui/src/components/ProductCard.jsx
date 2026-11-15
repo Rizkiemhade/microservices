@@ -1,17 +1,36 @@
 // src/components/ProductCard.jsx
 // Satu kartu produk di halaman daftar dengan gaya Bootstrap 5.
 
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatRupiah } from '../utils/format'
 import StarRating from './StarRating'
 
 export default function ProductCard({ product }) {
-  const { id, name, price, stock, rating } = product
+  const { id, name, price, stock, rating, image } = product
+  const [imgError, setImgError] = useState(false)
+
+  // Cek apakah ada data image (dan bukan sekadar dummy pixel 1x1 bawaan seeder)
+  const hasRealImage = image && image.length > 150 && !imgError
+  const imageSrc = hasRealImage
+    ? (image.startsWith('data:') || image.startsWith('http') ? image : `data:image/jpeg;base64,${image}`)
+    : null
 
   return (
     <article className="card h-100 shadow-sm border-0 product-card">
-      <div className="product-img-placeholder position-relative">
-        <i className="bi bi-box-seam"></i>
+      <div className="position-relative overflow-hidden bg-light" style={{ height: '200px' }}>
+        {hasRealImage ? (
+          <img
+            src={imageSrc}
+            alt={name}
+            className="product-card-img"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <div className="product-img-placeholder">
+            <i className="bi bi-box-seam"></i>
+          </div>
+        )}
         <span className="badge bg-white text-dark position-absolute top-0 start-0 m-3 shadow-sm rounded-pill small">
           ID: #{id}
         </span>
