@@ -50,11 +50,13 @@ export default function ProductDetailPage({ userId }) {
                 <div className="row g-4 g-lg-5 align-items-center">
                   <div className="col-lg-5">
                     {data.product.image && data.product.image.length > 150 ? (
-                      <img
-                        src={data.product.image.startsWith('data:') || data.product.image.startsWith('http') ? data.product.image : `data:image/jpeg;base64,${data.product.image}`}
-                        alt={data.product.name}
-                        className="product-detail-img shadow-sm"
-                      />
+                      <div className="d-flex align-items-center justify-content-center bg-light rounded-4 shadow-sm" style={{ height: '340px' }}>
+                        <img
+                          src={data.product.image.startsWith('data:') || data.product.image.startsWith('http') ? data.product.image : `data:image/jpeg;base64,${data.product.image}`}
+                          alt={data.product.name}
+                          className="product-detail-img"
+                        />
+                      </div>
                     ) : (
                       <div className="product-detail-img-placeholder shadow-sm">
                         <i className="bi bi-box-seam"></i>

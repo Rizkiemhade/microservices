@@ -18,7 +18,7 @@ export default function ProductCard({ product }) {
 
   return (
     <article className="card h-100 shadow-sm border-0 product-card">
-      <div className="position-relative overflow-hidden bg-light" style={{ height: '200px' }}>
+      <div className="position-relative overflow-hidden bg-light d-flex align-items-center justify-content-center" style={{ height: '200px' }}>
         {hasRealImage ? (
           <img
             src={imageSrc}

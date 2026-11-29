@@ -89,9 +89,32 @@ export default function CartPage({ userId }) {
                           <td className="py-3 px-3">
                             {item.product ? (
                               <div className="d-flex align-items-center gap-3">
-                                <div className="bg-light rounded-3 p-2 text-primary fs-4 d-flex align-items-center justify-content-center" style={{ width: '48px', height: '48px' }}>
-                                  <i className="bi bi-box-seam"></i>
-                                </div>
+                                {item.product.image && item.product.image.length > 150 ? (
+                                  <img
+                                    src={
+                                      item.product.image.startsWith('data:') || item.product.image.startsWith('http')
+                                        ? item.product.image
+                                        : `data:image/jpeg;base64,${item.product.image}`
+                                    }
+                                    alt={item.product.name}
+                                    className="rounded-3 border shadow-sm"
+                                    style={{
+                                      width: '56px',
+                                      height: '56px',
+                                      objectFit: 'contain',
+                                      backgroundColor: '#f8fafc',
+                                      padding: '4px',
+                                      flexShrink: 0,
+                                    }}
+                                  />
+                                ) : (
+                                  <div
+                                    className="bg-light rounded-3 p-2 text-primary fs-4 d-flex align-items-center justify-content-center shadow-sm"
+                                    style={{ width: '56px', height: '56px', flexShrink: 0 }}
+                                  >
+                                    <i className="bi bi-box-seam"></i>
+                                  </div>
+                                )}
                                 <div>
                                   <Link to={`/products/${item.product_id}`} className="fw-semibold text-dark text-decoration-none">
                                     {item.product.name}
