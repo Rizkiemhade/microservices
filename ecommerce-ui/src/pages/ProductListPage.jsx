@@ -78,10 +78,35 @@ export default function ProductListPage() {
 
   return (
     <section>
+      {/* Hero Banner */}
+      <div className="hero-banner text-white p-4 p-md-5 mb-4 shadow-sm position-relative overflow-hidden">
+        <div className="row align-items-center g-4">
+          <div className="col-lg-8">
+            <span className="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1 mb-3 small fw-semibold">
+              <i className="bi bi-stars me-1"></i> Toko Online Resmi
+            </span>
+            <h1 className="display-6 fw-bold mb-2">
+              Belanja Kebutuhan Tech &amp; Harian Lebih Mudah
+            </h1>
+            <p className="lead fs-6 text-white-50 mb-3 mb-lg-0">
+              Temukan produk pilihan berkualitas dengan ulasan terpercaya, stok real-time, dan transaksi aman.
+            </p>
+          </div>
+          <div className="col-lg-4 d-none d-lg-flex justify-content-end">
+            <div
+              className="bg-white bg-opacity-10 rounded-4 p-4 d-flex align-items-center justify-content-center"
+              style={{ width: '130px', height: '130px' }}
+            >
+              <i className="bi bi-bag-check-fill display-3 text-white"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Header Halaman */}
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4 pb-2 border-bottom">
         <div>
-          <h1 className="h3 fw-bold mb-1">Daftar Produk</h1>
+          <h2 className="h4 fw-bold mb-1">Daftar Produk</h2>
           <p className="text-muted mb-0 small">
             Pilihan produk berkualitas tinggi yang tersedia di etalase kami
           </p>

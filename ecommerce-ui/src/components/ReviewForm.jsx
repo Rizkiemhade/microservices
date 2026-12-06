@@ -2,10 +2,15 @@
 // Formulir untuk menulis review dengan gaya Bootstrap 5.
 
 import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { createReview } from '../api/reviewApi'
+import { useAuth } from '../auth/AuthContext'
 import { describeError } from '../utils/format'
 
-export default function ReviewForm({ productId, userId, onCreated }) {
+export default function ReviewForm({ productId, onCreated }) {
+  const { user } = useAuth()
+  const location = useLocation()
+
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -17,7 +22,7 @@ export default function ReviewForm({ productId, userId, onCreated }) {
     setError(null)
 
     try {
-      await createReview({ productId, userId, rating, comment })
+      await createReview({ productId, userId: user.id, rating, comment })
       setComment('')
       onCreated()
     } catch (err) {
@@ -27,12 +32,38 @@ export default function ReviewForm({ productId, userId, onCreated }) {
     }
   }
 
+  // Review hanya bisa ditulis oleh user yang sudah login.
+  if (!user) {
+    return (
+      <div className="card shadow-sm border-0 rounded-3 mt-4 bg-light">
+        <div className="card-body p-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+          <div className="d-flex align-items-center gap-2 text-muted">
+            <i className="bi bi-lock-fill text-primary fs-5"></i>
+            <span>
+              <Link to="/login" state={{ from: location.pathname }} className="fw-semibold text-decoration-none">
+                Masuk
+              </Link>{' '}
+              untuk menulis review produk ini.
+            </span>
+          </div>
+          <Link
+            to="/login"
+            state={{ from: location.pathname }}
+            className="btn btn-outline-primary btn-sm rounded-pill px-3"
+          >
+            Masuk Sekarang
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="card shadow-sm border-0 rounded-3 mt-4">
       <div className="card-body p-4">
         <h5 className="card-title fw-bold mb-3 d-flex align-items-center gap-2">
           <i className="bi bi-pencil-square text-primary"></i>
-          <span>Tulis Review sebagai User #{userId}</span>
+          <span>Tulis review sebagai {user.name}</span>
         </h5>
 
         <form onSubmit={handleSubmit}>

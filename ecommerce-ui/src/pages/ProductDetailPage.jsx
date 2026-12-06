@@ -1,35 +1,60 @@
 // src/pages/ProductDetailPage.jsx
-// Halaman detail produk dengan layout responsif Bootstrap 5.
+// Halaman detail produk dengan layout responsif Bootstrap 5 dan tombol hapus khusus admin.
 
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { getProductDetail } from '../api/aggregate'
 import { addToCart } from '../api/cartApi'
+import { deleteProduct } from '../api/productApi'
+import { useAuth } from '../auth/AuthContext'
 import AsyncView from '../components/AsyncView'
 import ReviewForm from '../components/ReviewForm'
 import StarRating from '../components/StarRating'
 import { useAsync } from '../hooks/useAsync'
 import { describeError, formatRupiah } from '../utils/format'
 
-export default function ProductDetailPage({ userId }) {
+export default function ProductDetailPage() {
   const { id } = useParams()
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+
   const { loading, data, error, reload } = useAsync(() => getProductDetail(id), [id])
 
   const [quantity, setQuantity] = useState('1')
   const [cartMessage, setCartMessage] = useState(null)
   const [addingToCart, setAddingToCart] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   async function handleAddToCart() {
+    // Belum login: arahkan ke halaman login, lalu kembali ke produk ini.
+    if (!user) {
+      navigate('/login', { state: { from: location.pathname } })
+      return
+    }
+
     const amount = Math.max(1, Number(quantity) || 1)
     setAddingToCart(true)
     setCartMessage(null)
     try {
-      await addToCart(userId, Number(id), amount)
+      await addToCart(user.id, Number(id), amount)
       setCartMessage({ type: 'success', text: 'Produk berhasil ditambahkan ke keranjang belanja!' })
     } catch (err) {
       setCartMessage({ type: 'danger', text: describeError(err) })
     } finally {
       setAddingToCart(false)
+    }
+  }
+
+  async function handleDelete() {
+    setDeleting(true)
+    setCartMessage(null)
+    try {
+      await deleteProduct(id)
+      navigate('/')
+    } catch (err) {
+      setCartMessage({ type: 'danger', text: describeError(err) })
+      setDeleting(false)
     }
   }
 
@@ -94,8 +119,8 @@ export default function ProductDetailPage({ userId }) {
                       </span>
                     </div>
 
-                    <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
-                      <div className="input-group" style={{ width: '130px' }}>
+                    <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
+                      <div className="input-group" style={{ width: '115px' }}>
                         <span className="input-group-text bg-light text-muted small">Qty</span>
                         <input
                           type="number"
@@ -109,9 +134,9 @@ export default function ProductDetailPage({ userId }) {
 
                       <button
                         type="button"
-                        className="btn btn-primary btn-lg rounded-pill px-4 d-inline-flex align-items-center gap-2"
+                        className="btn btn-primary rounded-pill px-3 text-nowrap d-inline-flex align-items-center gap-2"
                         onClick={handleAddToCart}
-                        disabled={addingToCart}
+                        disabled={addingToCart || deleting}
                       >
                         {addingToCart ? (
                           <>
@@ -125,6 +150,27 @@ export default function ProductDetailPage({ userId }) {
                           </>
                         )}
                       </button>
+
+                      {user?.role === 'admin' && (
+                        <button
+                          type="button"
+                          className="btn btn-outline-danger rounded-pill px-3 text-nowrap d-inline-flex align-items-center gap-2"
+                          onClick={handleDelete}
+                          disabled={deleting || addingToCart}
+                        >
+                          {deleting ? (
+                            <>
+                              <span className="spinner-border spinner-border-sm" role="status"></span>
+                              <span>Menghapus...</span>
+                            </>
+                          ) : (
+                            <>
+                              <i className="bi bi-trash-fill"></i>
+                              <span>Hapus produk</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                     </div>
 
                     {cartMessage && (
@@ -194,7 +240,7 @@ export default function ProductDetailPage({ userId }) {
               )}
 
               {/* Form Tulis Review */}
-              <ReviewForm productId={Number(id)} userId={userId} onCreated={reload} />
+              <ReviewForm productId={Number(id)} onCreated={reload} />
             </div>
           </>
         )}
