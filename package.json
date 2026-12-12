@@ -1,0 +1,21 @@
+{
+  "name": "microservices",
+  "version": "1.0.0",
+  "description": "Repositori ini berisi implementasi sistem microservices e-commerce yang dikembangkan untuk Ujian Tengah Semester (UTS) mata kuliah Microservices - Politeknik Negeri Padang (Program Studi Teknologi Rekayasa Perangkat Lunak).",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rizkiemhade/microservices.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Rizkiemhade/microservices/issues"
+  },
+  "homepage": "https://github.com/Rizkiemhade/microservices#readme"
+}

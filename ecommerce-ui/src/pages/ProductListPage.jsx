@@ -32,9 +32,9 @@ export default function ProductListPage() {
 
   // Filter & Urutkan data produk
   const filteredProducts = useMemo(() => {
-    if (!data) return []
+    if (!data?.products) return []
 
-    return data
+    return data.products
       .filter((product) => {
         // 1. Pencarian berdasarkan nama produk atau deskripsi
         const term = searchTerm.toLowerCase().trim()
@@ -114,7 +114,7 @@ export default function ProductListPage() {
         {data && (
           <div className="d-flex align-items-center gap-2">
             <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 small">
-              Menampilkan {filteredProducts.length} dari {data.length} Produk
+              Menampilkan {filteredProducts.length} dari {data.products.length} Produk
             </span>
           </div>
         )}
@@ -123,6 +123,15 @@ export default function ProductListPage() {
       <AsyncView loading={loading} error={error} onRetry={reload}>
         {data && (
           <>
+            {data.meta?.stale && (
+              <div className="alert alert-info border-0 rounded-3 shadow-sm d-flex align-items-center gap-2 mb-4">
+                <i className="bi bi-info-circle-fill fs-5"></i>
+                <span>
+                  Daftar produk ditampilkan dari data terakhir yang tersimpan. Stok dan harga mungkin belum yang terbaru.
+                </span>
+              </div>
+            )}
+
             {/* Panel Pencarian & Filter */}
             <div className="card shadow-sm border-0 rounded-4 mb-4 bg-white">
               <div className="card-body p-3 p-md-4">
